@@ -299,13 +299,16 @@ clickhouse-create:
 ##  ─── OpenIG oAuth v2.0 ───────────────────────────────────────────────────
 
 DOCKER_OPENIG_IT=servicehub-openig-local
+ENDPOINT_APP ?= http://localhost:5173/auth/callback
+export ENDPOINT_APP
 
 openig:
 	@docker run -d \
 	  --name $(DOCKER_OPENIG_IT) \
 	  -p 8079:8080 \
 	  -v "./openig-config:/usr/local/openig-config:ro" \
-	  -e 'CATALINA_OPTS=-Dopenig.base=/usr/local/openig-config -DOAUTH.CLIENT_ID=$(OAUTH_CLIENT_ID) -DOAUTH.CLIENT_SECRET=$(OAUTH_CLIENT_SECRET) -Dendpoint.app=$(ENDPOINT_APP)' \
+	  -e 'CATALINA_OPTS=-Dopenig.base=/usr/local/openig-config' \
+	  -e OAUTH_CLIENT_ID -e OAUTH_CLIENT_SECRET -e ENDPOINT_APP \
 	  openidentityplatform/openig:6.2.0
 
 ## ─── Docker settings ───────────────────────────────────────────────────
