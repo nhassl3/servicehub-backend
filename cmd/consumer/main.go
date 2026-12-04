@@ -120,7 +120,7 @@ func main() {
 
 	store := db.NewStore(pool)
 
-	userHistoryRepo := postgres.NewUserHistoryRepo(store)
+	userHistoryRepo := postgres.NewUserHistoryRepo(store, log)
 
 	// Redis connect
 	redisProductsClient, err := pkgRedis.New(ctx, cfg.Redis.Addr, cfg.Redis.Username, cfg.Redis.Password, cfg.Redis.DB+1)
