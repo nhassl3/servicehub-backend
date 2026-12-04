@@ -14,7 +14,15 @@ import (
 	"go.uber.org/zap"
 )
 
-const elsIndex = "products"
+const (
+	elsIndex        = "products"
+	SortByPriceAsc  = "price_asc"
+	SortByPriceDesc = "price_desc"
+	SortByRating    = "rating"
+	SortByDate      = "date"
+	SortBySales     = "sales"
+	SortByRelevance = "relevance"
+)
 
 type ProductESRepo struct {
 	es  *elasticsearch.Client
@@ -26,7 +34,7 @@ func NewProductESRepo(es *elasticsearch.Client, log *zap.Logger) *ProductESRepo 
 }
 
 // EnsureIndex checks indexes and if not exists creates index in connected Docker container
-// Require Docker and Elasticsearch >=v9.8.3 with auth (username, password) and established ports
+// Require Docker and Elasticsearch >=v9.3.8 with auth (username, password) and established ports
 func (r *ProductESRepo) EnsureIndex(ctx context.Context) error {
 	resp, err := r.es.Indices.Exists(
 		[]string{elsIndex},
@@ -168,6 +176,8 @@ func (r *ProductESRepo) Search(ctx context.Context, params domain.SearchProducts
 		return nil, 0, fmt.Errorf("elasticsearch: marshal search body: %w", err)
 	}
 
+	r.log.Info("elasticsearch: search query", zap.String("query", string(bodyBytes)))
+
 	resp, err := r.es.Search(
 		r.es.Search.WithContext(ctx),
 		r.es.Search.WithIndex(elsIndex),
@@ -205,6 +215,8 @@ func (r *ProductESRepo) Search(ctx context.Context, params domain.SearchProducts
 	for i, h := range result.Hits.Hits {
 		products[i] = &h.Source
 	}
+
+	r.log.Info("_search", zap.Any("result", result))
 
 	return products, result.Hits.Total.Value, nil
 }
@@ -334,7 +346,7 @@ func buildSearchBody(params domain.SearchProductsParams) searchBody {
 		must = append(must, map[string]interface{}{
 			"multi_match": map[string]interface{}{
 				"query":    params.Query,
-				"fields":   []string{"title^3", "title.russian", "description", "description.russian", "tags"},
+				"fields":   []string{"title", "title.russian", "description", "description.russian", "tags"},
 				"type":     "best_fields",
 				"operator": "or",
 			},
@@ -360,16 +372,18 @@ func buildSearchBody(params domain.SearchProductsParams) searchBody {
 
 func buildSortClauses(sortBy string) []map[string]sortClause {
 	switch sortBy {
-	case "price_asc":
+	case SortByPriceAsc:
 		return []map[string]sortClause{{"price": {Order: "asc"}}}
-	case "price_desc":
+	case SortByPriceDesc:
 		return []map[string]sortClause{{"price": {Order: "desc"}}}
-	case "rating":
+	case SortByRating:
 		return []map[string]sortClause{{"rating": {Order: "desc"}}}
-	case "date":
+	case SortByDate:
 		return []map[string]sortClause{{"created_at": {Order: "desc"}}}
-	case "sales":
+	case SortBySales:
 		return []map[string]sortClause{{"sales_count": {Order: "desc"}}}
+	case SortByRelevance:
+		return []map[string]sortClause{{"sales_count": {Order: "desc"}, "price": {Order: "asc"}}}
 	default:
 		return []map[string]sortClause{{"_score": {Order: "desc"}}}
 	}

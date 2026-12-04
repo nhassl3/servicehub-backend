@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/nhassl3/servicehub-backend/internal/domain"
+	"github.com/nhassl3/servicehub-backend/internal/repository/elasticsearch"
 	"go.uber.org/zap"
 )
 
@@ -51,16 +52,19 @@ func (s *ProductService) SearchProducts(ctx context.Context, params domain.Searc
 		params.Limit = 20
 	}
 	if params.SortBy == "" {
-		params.SortBy = "relevance"
+		params.SortBy = elasticsearch.SortByRelevance
 	}
 
 	products, total, err := s.searchRepo.Search(ctx, params)
 	if err != nil {
-		return nil, 0, fmt.Errorf("product_service.SearchProducts: failed to load products from Elasticsearch: %w", err)
+		s.log.Warn("product_service.SearchProducts: failed to load products from Elasticsearch: %w", zap.Error(err))
+		total = 0
 	}
 	if total != 0 {
 		return products, total, nil
 	}
+
+	s.log.Info("ELS failed. Loading database search algorithms")
 
 	products, total, err = s.productRepo.Search(ctx, params)
 	if err != nil {

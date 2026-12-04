@@ -69,9 +69,9 @@ func (h *ProductHandler) GetProduct(ctx context.Context, req *productv1.GetProdu
 
 func (h *ProductHandler) SearchProducts(ctx context.Context, req *productv1.SearchProductsRequest) (*productv1.SearchProductsResponse, error) {
 	products, total, err := h.svc.SearchProducts(ctx, domain.SearchProductsParams{
-		Query:  req.Query,
-		Limit:  req.Limit,
-		Offset: req.Offset,
+		Query:  req.GetQuery(),
+		Limit:  req.GetLimit(),
+		Offset: req.GetOffset(),
 	})
 	if err != nil {
 		return nil, domainErr(err)

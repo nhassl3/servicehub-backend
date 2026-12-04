@@ -14,8 +14,8 @@
       "type": "ClientRegistration",
       "config": {
         "issuer": "Yandex",
-        "clientId": "${system['OAUTH.CLIENT_ID']}",
-        "clientSecret": "${system['OAUTH.CLIENT_SECRET']}",
+        "clientId": "${env['OAUTH_CLIENT_ID']}",
+        "clientSecret": "${env['OAUTH_CLIENT_SECRET']}",
         "scopes": [
           "login:email"
         ]
@@ -26,6 +26,13 @@
     "type": "Chain",
     "config": {
       "filters": [
+        {
+          "type": "ScriptableFilter",
+          "config": {
+            "type": "application/x-groovy",
+            "file": "NormalizeOAuthUri.groovy"
+          }
+        },
         {
           "type": "OAuth2ClientFilter",
           "config": {
@@ -54,13 +61,12 @@
           "reason": "Found",
           "headers": {
             "Location": [
-              "${system['endpoint.app']}#access_token=${attributes.access_token.access_token}"
+              "${env['ENDPOINT_APP']}#access_token=${attributes.access_token.access_token}"
             ]
           }
         }
       }
     }
   },
-  "condition": "${matches(request.uri.path, '^/oauth')}",
-  "baseURI": "http://openig.servicehub.org"
+  "condition": "${matches(request.uri.path, '^/oauth(/|$)')}"
 }
