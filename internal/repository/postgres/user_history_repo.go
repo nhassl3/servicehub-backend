@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/nhassl3/servicehub-backend/internal/db"
 	"github.com/nhassl3/servicehub-backend/internal/domain"
+	"go.uber.org/zap"
 )
 
 const op = "user_history_repo"
@@ -22,11 +23,13 @@ func newErr(method, msg string, baseError error) error {
 
 type UserHistoryRepo struct {
 	store *db.Store
+	log   *zap.Logger
 }
 
-func NewUserHistoryRepo(s *db.Store) *UserHistoryRepo {
+func NewUserHistoryRepo(s *db.Store, log *zap.Logger) *UserHistoryRepo {
 	return &UserHistoryRepo{
 		store: s,
+		log:   log,
 	}
 }
 
@@ -40,12 +43,17 @@ func (repo *UserHistoryRepo) CreateUserHistory(ctx context.Context, p *domain.Cr
 		return nil, newErr("CreateUserHistory", "failed to marshal changes", err)
 	}
 
+	ip, err := netip.ParseAddr(p.IpAddress)
+	if err != nil {
+		repo.log.Warn("failed to parse ip address", zap.String("ip", p.IpAddress), zap.Error(err))
+	}
+
 	userHistory, err := repo.store.CreateUserHistory(ctx, db.CreateUserHistoryParams{
 		Username:      p.Username,
 		ActorUsername: stringToNullable(p.ActorUsername),
 		Action:        actionToDB(p.Action),
 		Changes:       bytes,
-		IpAddress:     netip.MustParseAddr(p.IpAddress),
+		IpAddress:     ip,
 		UserAgent:     stringToNullable(p.UserAgent),
 		RequestID:     stringToNullable(p.RequestId),
 	})

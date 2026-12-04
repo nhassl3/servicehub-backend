@@ -178,7 +178,7 @@ func Run(cfg *config.Config, log *zap.Logger) error {
 
 	// ─── Repositories ─────────────────────────────────────────────────────────
 	userRepo := repoPostgres.NewUserRepo(store)
-	userHistoryRepo := repoPostgres.NewUserHistoryRepo(store)
+	userHistoryRepo := repoPostgres.NewUserHistoryRepo(store, log)
 	categoryRepo := repoPostgres.NewCategoryRepo(store)
 	productRepo := repoPostgres.NewProductRepo(store)
 	sellerRepo := repoPostgres.NewSellerRepo(store)
