@@ -103,8 +103,8 @@ sqlc:
 DOCKER_DB_IT=postgres18
 
 generate-data:
-	@docker exec -i $(CONTAINER_NAME) psql -U servicehub -d servicehub < /home/nhassl3/Projects/servicehub/scripts/seed.sql
-	@echo "Successfully created data"
+	@docker exec -i $(DOCKER_DB_IT) psql -X -v ON_ERROR_STOP=1 -U "$(DB_USER)" -d "$(DB_NAME)" < db/seeds/demo.sql
+	@echo "Demo data applied"
 
 createdb:
 	@docker exec -it $(DOCKER_DB_IT) createdb --username=$(DB_USER) --owner=$(DB_USER) $(DB_NAME)
