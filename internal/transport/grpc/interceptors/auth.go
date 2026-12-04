@@ -6,6 +6,12 @@ import (
 	"strings"
 
 	"github.com/nhassl3/servicehub-backend/pkg/auth"
+	authv1 "github.com/nhassl3/servicehub-contracts/pkg/pb/auth/v1"
+	categoryv1 "github.com/nhassl3/servicehub-contracts/pkg/pb/category/v1"
+	notificationv1 "github.com/nhassl3/servicehub-contracts/pkg/pb/notification/v1"
+	productv1 "github.com/nhassl3/servicehub-contracts/pkg/pb/product/v1"
+	reviewv1 "github.com/nhassl3/servicehub-contracts/pkg/pb/review/v1"
+	sellerv1 "github.com/nhassl3/servicehub-contracts/pkg/pb/seller/v1"
 	userv1 "github.com/nhassl3/servicehub-contracts/pkg/pb/user/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -20,24 +26,24 @@ const GuestKey contextKey = "auth_guest"
 
 // publicMethods lists gRPC methods that do not require authentication.
 var publicMethods = []string{
-	"/auth.v1.AuthService/Register",
-	"/auth.v1.AuthService/Login",
-	"/auth.v1.UserService/RequestResetPassword",
-	"/auth.v1.UserService/ResetPassword",
-	"/auth.v1.AuthService/RefreshToken",
-	"/category.v1.CategoryService/ListCategories",
-	"/product.v1.ProductService/ListProducts",
-	"/product.v1.ProductService/GetProduct",
-	"/product.v1.ProductService/SearchProducts",
-	"/seller.v1.SellerService/GetSellerProfile",
-	"/review.v1.ReviewService/ListReviews",
-	"/notification.v1.NotificationService/ApproveCode",
-	"/auth.v1.AuthService/oAuthLogin",
+	authv1.AuthService_Login_FullMethodName,
+	authv1.AuthService_Register_FullMethodName,
+	userv1.UserService_RequestResetPassword_FullMethodName,
+	userv1.UserService_ResetPassword_FullMethodName,
+	authv1.AuthService_RefreshToken_FullMethodName,
+	categoryv1.CategoryService_ListCategories_FullMethodName,
+	productv1.ProductService_ListProducts_FullMethodName,
+	productv1.ProductService_GetProduct_FullMethodName,
+	productv1.ProductService_SearchProducts_FullMethodName,
+	sellerv1.SellerService_GetSellerProfile_FullMethodName,
+	reviewv1.ReviewService_ListReviews_FullMethodName,
+	notificationv1.NotificationService_ApproveCode_FullMethodName,
+	authv1.AuthService_OAuthLogin_FullMethodName,
 }
 
 var guestMethods = []string{
-	"/auth.v1.AuthService/RequestVerifyEmail",
-	"/auth.v1.AuthService/VerifyEmail",
+	userv1.UserService_RequestVerifyEmail_FullMethodName,
+	userv1.UserService_VerifyEmail_FullMethodName,
 	userv1.UserService_RequestResetEmail_FullMethodName,
 	userv1.UserService_ResetEmail_FullMethodName,
 }

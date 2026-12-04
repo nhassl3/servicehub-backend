@@ -198,8 +198,8 @@ func Load(configFile, envFile string) (*Config, error) {
 	cfg.DB.Name = ev.GetString("DB_NAME")
 
 	cfg.Redis.Addr = yv.GetString("redis.addr")
-	cfg.Redis.Username = ev.GetString("REDIS_USER")
-	cfg.Redis.Password = ev.GetString("REDIS_USER_PASSWORD")
+	cfg.Redis.Username = ev.GetString("REDIS_APP_USER")
+	cfg.Redis.Password = ev.GetString("REDIS_APP_PASSWORD")
 	cfg.Redis.DB = yv.GetInt("redis.db")
 
 	// Redis TTL

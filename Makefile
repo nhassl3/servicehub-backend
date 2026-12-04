@@ -103,8 +103,8 @@ sqlc:
 DOCKER_DB_IT=postgres18
 
 generate-data:
-	@docker exec -i $(CONTAINER_NAME) psql -U servicehub -d servicehub < /home/nhassl3/Projects/servicehub/scripts/seed.sql
-	@echo "Successfully created data"
+	@docker exec -i $(DOCKER_DB_IT) psql -X -v ON_ERROR_STOP=1 -U "$(DB_USER)" -d "$(DB_NAME)" < db/seeds/demo.sql
+	@echo "Demo data applied"
 
 createdb:
 	@docker exec -it $(DOCKER_DB_IT) createdb --username=$(DB_USER) --owner=$(DB_USER) $(DB_NAME)
@@ -176,7 +176,7 @@ minio:
 		-e MINIO_ROOT_USER=$(MINIO_ACCESS_KEY) \
 		-e MINIO_ROOT_PASSWORD=$(MINIO_SECRET_KEY) \
 		-v servicehub-minio-data:/data \
-		minio/minio:latest server /data --console-address ":9001"
+		pgsty/silo:latest server /data --console-address ":9001"
 	@echo "MinIO started: API http://localhost:9000 | Console http://localhost:9001"
 
 minio-stop:
@@ -299,13 +299,16 @@ clickhouse-create:
 ##  ─── OpenIG oAuth v2.0 ───────────────────────────────────────────────────
 
 DOCKER_OPENIG_IT=servicehub-openig-local
+ENDPOINT_APP ?= http://localhost:5173/auth/callback
+export ENDPOINT_APP
 
 openig:
 	@docker run -d \
 	  --name $(DOCKER_OPENIG_IT) \
 	  -p 8079:8080 \
 	  -v "./openig-config:/usr/local/openig-config:ro" \
-	  -e 'CATALINA_OPTS=-Dopenig.base=/usr/local/openig-config -DOAUTH.CLIENT_ID=$(OAUTH_CLIENT_ID) -DOAUTH.CLIENT_SECRET=$(OAUTH_CLIENT_SECRET) -Dendpoint.app=$(ENDPOINT_APP)' \
+	  -e 'CATALINA_OPTS=-Dopenig.base=/usr/local/openig-config' \
+	  -e OAUTH_CLIENT_ID -e OAUTH_CLIENT_SECRET -e ENDPOINT_APP \
 	  openidentityplatform/openig:6.2.0
 
 ## ─── Docker settings ───────────────────────────────────────────────────
