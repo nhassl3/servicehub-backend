@@ -176,7 +176,7 @@ minio:
 		-e MINIO_ROOT_USER=$(MINIO_ACCESS_KEY) \
 		-e MINIO_ROOT_PASSWORD=$(MINIO_SECRET_KEY) \
 		-v servicehub-minio-data:/data \
-		minio/minio:latest server /data --console-address ":9001"
+		pgsty/silo:latest server /data --console-address ":9001"
 	@echo "MinIO started: API http://localhost:9000 | Console http://localhost:9001"
 
 minio-stop:
